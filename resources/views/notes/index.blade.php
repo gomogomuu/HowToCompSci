@@ -1,7 +1,19 @@
 <x-public-layout>
     <x-slot name="title">Notes Thread</x-slot>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" x-data="{ openSubmit: {{ $errors->any() ? 'true' : 'false' }} }">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10"
+        x-data="{
+            openSubmit: {{ $errors->any() ? 'true' : 'false' }},
+            filterSem: '{{ (string) ($semester ?? '') }}',
+            filterCourse: '{{ (string) request('course_id', '') }}',
+            submitSem: '{{ old('semester', '') }}',
+            submitCourse: '{{ old('course_id', '') }}',
+            courses: @js($courses->map(fn ($c) => [
+                'id' => $c->id,
+                'semester' => (string) $c->semester,
+                'label' => $c->code.' - '.$c->name,
+            ])->values())
+        }">
         <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
             <div>
                 <p class="font-mono text-xs uppercase tracking-[0.2em] text-emerald-400">04 // Crowd-Sourced Knowledge Base</p>
@@ -20,28 +32,37 @@
         <div class="grid lg:grid-cols-12 gap-8">
             <div class="lg:col-span-8 space-y-6">
                 <div class="border border-zinc-800 bg-[#0d0d0d] p-5 rounded-none">
-                    <form method="GET" action="{{ route('notes.index') }}" class="grid sm:grid-cols-12 gap-3 items-end">
-                        <div class="sm:col-span-5">
+                    <form method="GET" action="{{ route('notes.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <div class="md:col-span-3">
+                            <label class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Semester</label>
+                            <select name="semester" x-model="filterSem" @change="filterCourse = ''; $el.form.submit()" class="w-full h-[42px] bg-[#080808] border-zinc-800 text-zinc-200 font-mono text-xs focus:border-emerald-500 focus:ring-emerald-500 rounded-none">
+                                <option value="">ALL SEMESTERS</option>
+                                @foreach($semesters as $s)
+                                    <option value="{{ $s }}" @selected($semester === $s)>SEMESTER {{ str_pad((string) $s, 2, '0', STR_PAD_LEFT) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="md:col-span-4">
                             <label class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Course</label>
-                            <select name="course_id" class="w-full bg-[#080808] border-zinc-800 text-zinc-200 font-mono text-xs focus:border-emerald-500 focus:ring-emerald-500 rounded-none">
+                            <select name="course_id" x-model="filterCourse" class="w-full h-[42px] bg-[#080808] border-zinc-800 text-zinc-200 font-mono text-xs focus:border-emerald-500 focus:ring-emerald-500 rounded-none">
                                 <option value="">ALL COURSES</option>
-                                @foreach($courses as $course)
+                                @foreach($filterCourses as $course)
                                     <option value="{{ $course->id }}" @selected(request('course_id') == $course->id)>{{ $course->code }} - {{ $course->name }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <div class="sm:col-span-4">
+                        <div class="md:col-span-2">
                             <label class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Exam Period</label>
-                            <select name="exam_period" class="w-full bg-[#080808] border-zinc-800 text-zinc-200 font-mono text-xs focus:border-emerald-500 focus:ring-emerald-500 rounded-none">
+                            <select name="exam_period" class="w-full h-[42px] bg-[#080808] border-zinc-800 text-zinc-200 font-mono text-xs focus:border-emerald-500 focus:ring-emerald-500 rounded-none">
                                 <option value="">ALL</option>
                                 @foreach(['UTS','UAS','QUIZ','GENERAL'] as $period)
                                     <option value="{{ $period }}" @selected(request('exam_period') == $period)>{{ $period }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <div class="sm:col-span-3 flex gap-2">
-                            <button type="submit" class="flex-1 bg-white text-black px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider hover:bg-gray-200">Filter</button>
-                            <a href="{{ route('notes.index') }}" class="border border-zinc-800 text-zinc-300 px-3 py-2 font-mono text-xs uppercase tracking-wider hover:border-white">Reset</a>
+                        <div class="md:col-span-3 flex items-center gap-2">
+                            <button type="submit" class="flex-1 h-[42px] flex items-center justify-center bg-white text-black px-3 font-mono text-xs font-bold uppercase tracking-wider hover:bg-gray-200">Filter</button>
+                            <a href="{{ route('notes.index') }}" class="flex-1 h-[42px] flex items-center justify-center border border-zinc-800 text-zinc-300 px-3 font-mono text-xs uppercase tracking-wider hover:border-white">Reset</a>
                         </div>
                     </form>
                 </div>
@@ -52,13 +73,22 @@
                         <p class="mt-2 text-sm text-zinc-400">Hanya menerima URL dari domain Notion atau Google Drive.</p>
                         <form method="POST" action="{{ route('notes.store') }}" class="mt-4 grid sm:grid-cols-2 gap-3">
                             @csrf
-                            <div class="sm:col-span-2">
-                                <label class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Course</label>
-                                <select name="course_id" class="w-full bg-[#080808] border-zinc-800 text-zinc-200 font-mono text-xs focus:border-emerald-500 focus:ring-emerald-500 rounded-none" required>
-                                    <option value="">SELECT COURSE</option>
-                                    @foreach($courses as $course)
-                                        <option value="{{ $course->id }}" @selected(old('course_id') == $course->id)>{{ $course->code }} - {{ $course->name }}</option>
+                            <div>
+                                <label class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Semester</label>
+                                <select x-model="submitSem" @change="submitCourse = ''" class="w-full bg-[#080808] border-zinc-800 text-zinc-200 font-mono text-xs focus:border-emerald-500 focus:ring-emerald-500 rounded-none" required>
+                                    <option value="" disabled>SELECT SEMESTER</option>
+                                    @foreach($semesters as $s)
+                                        <option value="{{ $s }}" @selected(old('semester') == $s)>SEMESTER {{ str_pad((string) $s, 2, '0', STR_PAD_LEFT) }}</option>
                                     @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-1">Course</label>
+                                <select name="course_id" x-model="submitCourse" class="w-full bg-[#080808] border-zinc-800 text-zinc-200 font-mono text-xs focus:border-emerald-500 focus:ring-emerald-500 rounded-none" required>
+                                    <option value="" disabled selected>SELECT COURSE</option>
+                                    <template x-for="course in courses.filter(c => !submitSem || c.semester === submitSem)" :key="course.id">
+                                        <option :value="course.id" x-text="course.label"></option>
+                                    </template>
                                 </select>
                             </div>
                             <div class="sm:col-span-2">
@@ -100,10 +130,10 @@
                         <article class="border border-zinc-800 bg-[#0d0d0d] hover:border-emerald-500/60 p-6 rounded-none transition flex flex-col justify-between">
                             <div>
                                 <div class="font-mono text-xs flex flex-wrap items-center justify-between gap-3">
-                                    <span class="text-zinc-500 uppercase tracking-wider">{{ $note->course->code }} // {{ $note->exam_period }}</span>
+                                    <span class="text-zinc-500 uppercase tracking-wider">{{ $note->course_label }} // {{ $note->exam_period }}</span>
                                     <span class="flex flex-wrap items-center gap-2">
-                                        @if($note->is_verified)
-                                            <span class="text-emerald-400 uppercase tracking-wider">✓ VERIFIED BY ASLAB</span>
+                                        @if($note->is_pinned)
+                                            <span class="text-amber-300 uppercase tracking-wider">★ PINNED // SEMESTER {{ str_pad((string) ($note->semester ?? ''), 2, '0', STR_PAD_LEFT) }}</span>
                                         @endif
                                         <span class="{{ $note->platform === 'notion' ? 'text-emerald-400' : 'text-blue-300' }} uppercase tracking-wider">{{ $note->platform === 'notion' ? 'NOTION' : 'GDRIVE' }}</span>
                                     </span>

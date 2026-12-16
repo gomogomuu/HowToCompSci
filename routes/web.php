@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Auth\SocialiteController;
 use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\HomeController;
@@ -19,9 +18,6 @@ Route::get('/perks', [PerkController::class, 'index'])->name('perks.index');
 Route::get('/guides', [GuideController::class, 'index'])->name('guides.index');
 Route::get('/guides/{guide:slug}', [GuideController::class, 'show'])->name('guides.show');
 Route::get('/notes', [NoteController::class, 'index'])->name('notes.index');
-
-Route::get('/auth/github/redirect', [SocialiteController::class, 'redirect'])->name('auth.github');
-Route::get('/auth/github/callback', [SocialiteController::class, 'callback']);
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');

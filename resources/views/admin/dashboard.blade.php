@@ -25,7 +25,7 @@
                         <div class="border border-[#1F2428] bg-[#0B0D0F] p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                             <div>
                                 <p class="font-semibold text-white">{{ $note->title }}</p>
-                                <p class="mt-1 font-mono text-[11px] text-gray-500 uppercase">{{ $note->course->code }} // {{ $note->author->name }} // {{ $note->exam_period }}</p>
+                                <p class="mt-1 font-mono text-[11px] text-gray-500 uppercase">{{ $note->course_label }} // {{ $note->author->name }} // {{ $note->exam_period }}</p>
                             </div>
                             <div class="flex gap-2">
                                 <a href="{{ $note->external_url }}" target="_blank" class="px-3 py-2 border border-[#2A3036] text-gray-300 font-mono text-xs uppercase tracking-wider hover:border-white">Open</a>

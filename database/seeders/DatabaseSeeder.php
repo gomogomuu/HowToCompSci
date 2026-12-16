@@ -557,5 +557,11 @@ class DatabaseSeeder extends Seeder
             'is_verified' => true,
             'verified_by' => $aslab->id,
         ]);
+
+        /* ------------------------------------------------------------------ */
+        /* Curated community notes (Operating System / ADA / HIMTI Sem 2)     */
+        /* ------------------------------------------------------------------ */
+
+        $this->call(CuratedNotesSeeder::class);
     }
 }

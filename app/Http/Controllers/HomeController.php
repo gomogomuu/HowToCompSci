@@ -17,7 +17,7 @@ class HomeController extends Controller
             'totalTools'      => Tool::count(),
             'totalPerks'      => Perk::count(),
             'totalNotes'      => Note::count(),
-            'topContributors' => User::orderByDesc('reputation_points')->take(5)->get(),
+            'topContributors' => User::topContributors()->take(5)->get(),
             'featuredNotes'   => Note::with(['author', 'course'])->orderByDesc('upvotes_count')->take(3)->get(),
             'curriculumCourses' => Course::with('tools')->orderBy('semester')->orderBy('code')->get(),
             'installedToolIds' => auth()->check()

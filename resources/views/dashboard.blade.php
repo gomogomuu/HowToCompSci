@@ -104,7 +104,7 @@
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <p class="text-sm font-semibold text-white">{{ $note->title }}</p>
-                                        <p class="mt-1 font-mono text-[11px] text-gray-500 uppercase">{{ $note->course->code }} // {{ $note->exam_period }}</p>
+                                        <p class="mt-1 font-mono text-[11px] text-gray-500 uppercase">{{ $note->course_label }} // {{ $note->exam_period }}</p>
                                     </div>
                                     <div class="text-right shrink-0">
                                         <p class="font-mono text-xs text-emerald-400">▲ {{ $note->upvotes_count }}</p>

@@ -6,9 +6,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
             <div class="grid lg:grid-cols-12 gap-10 items-start">
                 <div class="lg:col-span-7">
-                    <div class="border border-zinc-800 bg-zinc-900 p-2 rounded-none max-w-md w-full">
-                        <img src="{{ asset('images/hero-preview.png') }}" alt="HowToComSci Preview" class="w-full aspect-[4/3] object-cover object-top block">
-                    </div>
+                    <img src="{{ asset('images/hero-preview.png') }}" alt="HowToComSci Preview" class="w-full max-w-md aspect-[4/3] object-cover object-top block">
 
                     <p class="font-mono text-xs uppercase tracking-[0.2em] text-emerald-400 mb-4">00 // INITIALIZATION</p>
                     <h1 class="text-5xl md:text-6xl font-extrabold uppercase tracking-tight text-white mb-5 leading-[0.95]">How To<br>ComSci</h1>
@@ -126,7 +124,7 @@
                         <div>
                             <div class="font-mono text-xs flex items-center justify-between gap-3">
                                 <span class="text-zinc-500 uppercase tracking-wider">{{ $note->exam_period }}</span>
-                                <span class="text-emerald-400 uppercase tracking-wider">{{ strtoupper($note->platform) }} // {{ $note->course->code }}</span>
+                                <span class="text-emerald-400 uppercase tracking-wider">{{ strtoupper($note->platform) }} // {{ $note->course_label }}</span>
                             </div>
                             <h3 class="text-lg md:text-xl font-bold text-white uppercase tracking-tight mt-2">{{ $note->title }}</h3>
                             <p class="text-sm text-zinc-400 leading-relaxed mt-3">{{ \Illuminate\Support\Str::limit($note->description ?? 'Catatan komunitas untuk persiapan ujian.', 110) }}</p>

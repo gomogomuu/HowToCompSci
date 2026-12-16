@@ -30,16 +30,22 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users'],
+            'is_binusian' => ['required', 'boolean'],
+            'binus_batch' => ['nullable', 'required_if:is_binusian,1', 'string', 'max:10'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $isBinusian = $request->boolean('is_binusian');
+
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'is_binusian' => $isBinusian,
+            'binus_batch' => $isBinusian ? $validated['binus_batch'] : null,
+            'password' => Hash::make($validated['password']),
         ]);
 
         event(new Registered($user));

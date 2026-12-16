@@ -14,38 +14,75 @@ class NoteController extends Controller
 {
     public function index(Request $request)
     {
+        $courses = Course::orderBy('semester')->orderBy('code')->get();
+        $semesters = $courses->pluck('semester')
+            ->merge(Note::whereNotNull('semester')->pluck('semester'))
+            ->map(fn ($semester) => (int) $semester)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
         $query = Note::with(['author', 'course']);
 
-        if ($request->filled('course_id')) {
-            $query->where('course_id', $request->course_id);
+        $semester = $request->filled('semester') && in_array((int) $request->semester, $semesters, true)
+            ? (int) $request->semester
+            : null;
+
+        if ($semester !== null) {
+            $query->where('semester', $semester);
         }
+
+        if ($request->filled('course_id')) {
+            $courseId = (int) $request->course_id;
+            $courseSemester = $courses->firstWhere('id', $courseId)?->semester;
+
+            $query->where(function ($q) use ($courseId, $courseSemester) {
+                $q->where('course_id', $courseId);
+
+                // Semester-wide pinned notes (e.g. HIMTI Responsi) belong to every course in that semester.
+                if ($courseSemester !== null) {
+                    $q->orWhere(function ($q2) use ($courseSemester) {
+                        $q2->whereNull('course_id')->where('semester', $courseSemester);
+                    });
+                }
+            });
+        }
+
         if ($request->filled('exam_period')) {
             $query->where('exam_period', $request->exam_period);
         }
 
-        $notes = $query->orderByDesc('is_verified')
+        $notes = $query->orderByDesc('is_pinned')
+            ->orderByDesc('is_verified')
             ->orderByDesc('upvotes_count')
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
+
+        $filterCourses = $semester !== null
+            ? $courses->where('semester', $semester)->values()
+            : $courses;
 
         $upvotedNoteIds = auth()->check()
             ? auth()->user()->upvotedNotes()->pluck('notes.id')->toArray()
             : [];
 
-        $courses = Course::orderBy('semester')->get();
-        $leaderboard = User::where('reputation_points', '>', 0)
-            ->orderByDesc('reputation_points')
-            ->take(5)
-            ->get();
+        $leaderboard = User::topContributors()->take(5)->get();
 
-        return view('notes.index', compact('notes', 'courses', 'upvotedNoteIds', 'leaderboard'));
+        return view('notes.index', compact(
+            'notes', 'courses', 'filterCourses', 'semesters', 'semester', 'upvotedNoteIds', 'leaderboard'
+        ));
     }
 
     public function store(StoreNoteRequest $request)
     {
+        $course = Course::findOrFail($request->course_id);
+
         Note::create([
             'user_id'      => auth()->id(),
-            'course_id'    => $request->course_id,
+            'course_id'    => $course->id,
+            'semester'     => $course->semester,
             'title'        => $request->title,
             'exam_period'  => $request->exam_period,
             'platform'     => $request->platform,

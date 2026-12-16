@@ -23,7 +23,7 @@
                 <p class="mt-3 font-mono text-xs uppercase tracking-[0.2em] text-emerald-400">Secure Access // BINUS CS Hub</p>
             </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-6 bg-[#0E1012] border border-[#1F2428] shadow-none">
+            <div class="w-full max-w-md mt-6 bg-[#0d0d0d] border border-zinc-800 p-6 md:p-8 rounded-none">
                 {{ $slot }}
             </div>
             <p class="mt-6 font-mono text-xs text-gray-500">Freshman environment provisioning portal</p>

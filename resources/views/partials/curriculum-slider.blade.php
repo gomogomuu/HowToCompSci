@@ -36,7 +36,7 @@
             : type === 'LAB' ? 'bg-amber-500/10 border-amber-500/40 text-amber-300'
             : 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300';
     },
-    scroll(dir) { const el = this.$refs.track; if(!el) return; el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.8, 340), behavior: 'smooth' }); },
+    scroll(dir) { const el = this.$refs.track; if(!el) return; el.scrollBy({ left: dir * (el.clientWidth + 24), behavior: 'smooth' }); },
     open(course) { this.selected = course; document.body.classList.add('overflow-y-hidden'); },
     close() { this.selected = null; document.body.classList.remove('overflow-y-hidden'); },
     async copy(text, key) { if(!text) return; try { await navigator.clipboard.writeText(text); this.copied = key; setTimeout(() => { if(this.copied === key) this.copied = null; }, 1200); } catch(e) {} }
@@ -46,7 +46,7 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div class="flex flex-wrap gap-2">
             @foreach(['all' => 'ALL', '1' => 'SEMESTER 01', '2' => 'SEMESTER 02', '3' => 'SEMESTER 03'] as $val => $label)
-                <button type="button" @click="sem='{{ $val }}'"
+                <button type="button" @click="sem='{{ $val }}'; if ($refs.track) $refs.track.scrollLeft = 0"
                     :class="sem === '{{ $val }}' ? 'bg-white text-black border-white font-bold' : 'border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600'"
                     class="px-4 py-2 font-mono text-xs uppercase tracking-wider border transition">{{ $label }}</button>
             @endforeach
@@ -58,9 +58,9 @@
     </div>
 
     {{-- Horizontal slider --}}
-    <div x-ref="track" class="flex gap-5 overflow-x-auto pb-3 scroll-smooth snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+    <div x-ref="track" class="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <template x-for="(course, idx) in filtered" :key="course.id">
-            <article @click="open(course)" class="min-w-[330px] md:min-w-[380px] max-w-[420px] border border-zinc-800 bg-[#0d0d0d] hover:border-emerald-500/60 p-6 flex flex-col justify-between cursor-pointer transition snap-start">
+            <article @click="open(course)" class="w-full md:w-[calc((100%_-_3rem)/3)] shrink-0 snap-start border border-zinc-800 bg-[#0d0d0d] hover:border-emerald-500/60 p-6 flex flex-col justify-between cursor-pointer transition">
                 <div>
                     <div class="flex items-start justify-between gap-3 font-mono text-xs">
                         <span class="text-zinc-500 uppercase tracking-wider">

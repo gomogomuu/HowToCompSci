@@ -22,7 +22,7 @@ class StoreNoteRequest extends FormRequest
                 'required',
                 'url',
                 'max:500',
-                'regex:/^https:\/\/(www\.)?(notion\.so|notion\.site|drive\.google\.com)\/.+$/i',
+                'regex:/^https:\/\/(www\.)?(notion\.so|notion\.site|app\.notion\.com|drive\.google\.com)\/.+$/i',
             ],
             'description'  => ['nullable', 'string', 'max:1000'],
         ];

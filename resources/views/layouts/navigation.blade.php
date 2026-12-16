@@ -33,7 +33,7 @@
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="border border-[#2A3036] px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-gray-300 hover:border-white hover:text-white">Login</a>
-                    <a href="{{ route('auth.github') }}" class="bg-white text-black px-3.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider hover:bg-gray-200">GitHub OAuth</a>
+                    <a href="{{ route('register') }}" class="bg-white text-zinc-950 hover:bg-emerald-400 font-mono text-xs font-bold px-4 py-2 rounded-none transition">SIGN UP</a>
                 @endauth
             </div>
 
@@ -67,7 +67,7 @@
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="bg-white text-black px-3 py-1.5 font-mono text-xs uppercase font-semibold">Logout</button></form>
             @else
                 <a href="{{ route('login') }}" class="border border-[#2A3036] px-3 py-1.5 font-mono text-xs uppercase text-gray-300">Login</a>
-                <a href="{{ route('auth.github') }}" class="bg-white text-black px-3 py-1.5 font-mono text-xs uppercase font-semibold">GitHub OAuth</a>
+                <a href="{{ route('register') }}" class="bg-white text-zinc-950 hover:bg-emerald-400 font-mono text-xs font-bold px-4 py-2 rounded-none transition">SIGN UP</a>
             @endauth
         </div>
     </div>
